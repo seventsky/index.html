@@ -1,0 +1,2119 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+content="width=device-width,initial-scale=1.0">
+
+<title>
+ECHOES OF REALITY
+</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+}
+
+body{
+
+background:#050505;
+
+color:#00ff88;
+
+font-family:Consolas,monospace;
+
+overflow:hidden;
+
+}
+
+#scanlines{
+
+position:fixed;
+
+width:100%;
+height:100%;
+
+pointer-events:none;
+
+background:
+repeating-linear-gradient(
+
+transparent,
+transparent 2px,
+
+rgba(0,255,136,.03) 3px
+
+);
+
+z-index:999;
+
+}
+
+header{
+
+height:70px;
+
+border-bottom:1px solid #00ff88;
+
+display:flex;
+
+justify-content:space-between;
+
+align-items:center;
+
+padding:15px;
+
+}
+
+header h1{
+
+font-size:22px;
+
+}
+
+#universe{
+
+font-size:14px;
+
+opacity:.8;
+
+}
+
+main{
+
+display:grid;
+
+grid-template-columns:
+2fr 1fr;
+
+height:calc(100vh - 70px);
+
+}
+
+#storyPanel{
+
+padding:20px;
+
+overflow:auto;
+
+}
+
+#sidebar{
+
+border-left:1px solid #00ff88;
+
+padding:15px;
+
+overflow:auto;
+
+}
+
+.panel{
+
+border:1px solid #00ff88;
+
+padding:10px;
+
+margin-bottom:15px;
+
+}
+
+.panel h3{
+
+margin-bottom:10px;
+
+}
+
+#location{
+
+font-size:28px;
+
+margin-bottom:15px;
+
+}
+
+#description{
+
+line-height:1.7;
+
+margin-bottom:25px;
+
+}
+
+button{
+
+background:black;
+
+color:#00ff88;
+
+border:1px solid #00ff88;
+
+padding:10px;
+
+margin:5px;
+
+cursor:pointer;
+
+transition:.2s;
+
+}
+
+button:hover{
+
+background:#00ff88;
+
+color:black;
+
+}
+
+#choices{
+
+margin-top:20px;
+
+}
+
+#logs{
+
+max-height:250px;
+
+overflow:auto;
+
+font-size:12px;
+
+}
+
+.log{
+
+margin-bottom:5px;
+
+}
+
+.glitch{
+
+animation:glitch 1s infinite;
+
+}
+
+@keyframes glitch{
+
+0%{
+transform:translateX(0);
+}
+
+25%{
+transform:translateX(2px);
+}
+
+50%{
+transform:translateX(-2px);
+}
+
+75%{
+transform:translateX(2px);
+}
+
+100%{
+transform:translateX(0);
+}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div id="scanlines"></div>
+
+<header>
+
+<h1>
+ECHOES OF REALITY
+</h1>
+
+<div id="universe">
+
+REALIDADE A-01
+
+</div>
+
+</header>
+
+<main>
+
+<section id="storyPanel">
+
+<h2 id="location">
+
+Inicializando...
+
+</h2>
+
+<p id="description">
+
+Conectando ao Nexus...
+
+</p>
+
+<div id="choices">
+
+</div>
+
+</section>
+
+<aside id="sidebar">
+
+<div class="panel">
+
+<h3>Missão</h3>
+
+<div id="quest">
+
+Carregando...
+
+</div>
+
+</div>
+
+<div class="panel">
+
+<h3>Inventário</h3>
+
+<div id="inventory">
+
+Vazio
+
+</div>
+
+</div>
+
+<div class="panel">
+
+<h3>Status</h3>
+
+<div id="stats">
+
+Intel: 0
+
+</div>
+
+</div>
+
+<div class="panel">
+
+<h3>Logs Nexus</h3>
+
+<div id="logs">
+
+</div>
+
+</div>
+
+</aside>
+
+</main>
+
+<script>
+
+const game = {
+
+universe:"A",
+
+scene:"intro",
+
+intel:0,
+
+trust:0,
+
+inventory:[],
+
+quest:
+"Encontrar Caliope",
+
+logs:[],
+
+flags:{}
+
+};
+
+function log(text){
+
+game.logs.push(text);
+
+renderLogs();
+
+}
+
+function addItem(item){
+
+if(
+!game.inventory.includes(item)
+){
+
+game.inventory.push(item);
+
+renderInventory();
+
+}
+
+}
+
+function renderLogs(){
+
+document
+.getElementById("logs")
+.innerHTML =
+
+game.logs
+.map(
+l =>
+`<div class="log">
+> ${l}
+</div>`
+)
+.join("");
+
+}
+
+function renderInventory(){
+
+document
+.getElementById(
+"inventory"
+)
+.innerHTML =
+
+game.inventory.length
+?
+
+game.inventory.join("<br>")
+
+:
+
+"Vazio";
+
+}
+
+const scenes = {
+
+intro:{
+
+title:"Terminal Nexus",
+
+description:
+"Uma anomalia dimensional foi detectada. A agente Caliope desapareceu durante o Experimento Zero. Todas as realidades estão instáveis.",
+
+universe:"A",
+
+choices:[
+
+{
+text:"Acessar Arquivos Nexus",
+next:"archives"
+},
+
+{
+text:"Abrir Portal Experimental",
+next:"portalRoom"
+}
+
+]
+
+},
+
+archives:{
+
+title:"Arquivos Nexus",
+
+description:
+"Milhares de documentos classificados estão armazenados aqui. Muitos foram corrompidos após o colapso dimensional.",
+
+universe:"A",
+
+choices:[
+
+{
+text:"Ler Dossiê Caliope",
+action:"readCaliope"
+},
+
+{
+text:"Examinar Projeto Nexus",
+action:"readNexus"
+},
+
+{
+text:"Voltar",
+next:"intro"
+}
+
+]
+
+},
+
+portalRoom:{
+
+title:"Sala dos Portais",
+
+description:
+"Três portais vibram diante de você. Cada um leva para uma realidade diferente.",
+
+universe:"A",
+
+choices:[
+
+{
+text:"Entrar na Realidade B",
+next:"realityB"
+},
+
+{
+text:"Entrar na Realidade C",
+next:"realityC"
+},
+
+{
+text:"Voltar",
+next:"intro"
+}
+
+]
+
+},
+
+realityB:{
+
+title:"Laboratório em Ruínas",
+
+description:
+"Décadas parecem ter passado. O laboratório está destruído e coberto por vegetação.",
+
+universe:"B",
+
+choices:[
+
+{
+text:"Explorar Destroços",
+action:"findScanner"
+},
+
+{
+text:"Investigar Escritório",
+next:"officeB"
+},
+
+{
+text:"Voltar aos Portais",
+next:"portalRoom"
+}
+
+]
+
+},
+
+officeB:{
+
+title:"Escritório Abandonado",
+
+description:
+"Há fotografias queimadas e documentos rasgados espalhados pelo chão.",
+
+universe:"B",
+
+choices:[
+
+{
+text:"Examinar Fotografias",
+action:"photos"
+},
+
+{
+text:"Abrir Cofre",
+action:"safe"
+},
+
+{
+text:"Voltar",
+next:"realityB"
+}
+
+]
+
+},
+
+realityC:{
+
+title:"Cidade Nexus",
+
+description:
+"Nesta realidade, o Projeto Nexus nunca falhou. Uma corporação controla toda a sociedade.",
+
+universe:"C",
+
+choices:[
+
+{
+text:"Hackear Drone",
+action:"drone"
+},
+
+{
+text:"Ir ao Mercado Negro",
+next:"market"
+},
+
+{
+text:"Ir à Torre Central",
+next:"tower"
+},
+
+{
+text:"Voltar aos Portais",
+next:"portalRoom"
+}
+
+]
+
+},
+
+market:{
+
+title:"Mercado Negro",
+
+description:
+"Mercadores vendem informações roubadas de outras realidades.",
+
+universe:"C",
+
+choices:[
+
+{
+text:"Comprar Código Ômega",
+action:"omega"
+},
+
+{
+text:"Conversar com Informante",
+action:"informant"
+},
+
+{
+text:"Voltar",
+next:"realityC"
+}
+
+]
+
+},
+
+tower:{
+
+title:"Torre Central",
+
+description:
+"A sede da Corporação Nexus se ergue acima das nuvens.",
+
+universe:"C",
+
+choices:[
+
+{
+text:"Entrar",
+next:"towerFloor1"
+},
+
+{
+text:"Voltar",
+next:"realityC"
+}
+
+]
+
+},
+
+towerFloor1:{
+
+title:"Andar 1",
+
+description:
+"Guardas observam cada movimento seu.",
+
+universe:"C",
+
+choices:[
+
+{
+text:"Subir Escadas",
+next:"towerFloor2"
+}
+
+]
+
+},
+
+towerFloor2:{
+
+title:"Andar 2",
+
+description:
+"Servidores quânticos processam dados de milhares de realidades.",
+
+universe:"C",
+
+choices:[
+
+{
+text:"Hackear Servidor",
+action:"server"
+},
+
+{
+text:"Subir Escadas",
+next:"towerFloor3"
+}
+
+]
+
+},
+
+towerFloor3:{
+
+title:"Andar 3",
+
+description:
+"Você encontra Caliope Alpha.",
+
+universe:"C",
+
+choices:[
+
+{
+text:"Conversar",
+action:"alpha"
+},
+
+{
+text:"Continuar",
+next:"towerFloor4"
+}
+
+]
+
+},
+
+towerFloor4:{
+
+title:"Andar 4",
+
+description:
+"Uma segunda Caliope aguarda por você.",
+
+universe:"C",
+
+choices:[
+
+{
+text:"Conversar",
+action:"beta"
+},
+
+{
+text:"Acessar Núcleo",
+next:"core"
+}
+
+]
+
+},
+
+core:{
+
+title:"Núcleo Nexus",
+
+description:
+"Três versões de Caliope explicam que o multiverso está colapsando.",
+
+universe:"CORE",
+
+choices:[
+
+{
+text:"Salvar Realidades",
+action:"ending1"
+},
+
+{
+text:"Fundir Universos",
+action:"ending2"
+},
+
+{
+text:"Destruir Nexus",
+action:"ending3"
+}
+
+]
+
+}
+
+};
+
+function performAction(action){
+
+switch(action){
+
+case "readCaliope":
+
+game.intel += 5;
+
+log(
+"Dossiê acessado: existem múltiplas versões de Caliope espalhadas pelas realidades."
+);
+
+alert(
+"CALIOPE: sujeito presente em múltiplas linhas temporais."
+);
+
+break;
+
+case "readNexus":
+
+game.intel += 3;
+
+log(
+"Projeto Nexus: experimento responsável pela ruptura dimensional."
+);
+
+alert(
+"Projeto Nexus identificado."
+);
+
+break;
+
+case "findScanner":
+
+addItem(
+"Scanner Quântico"
+);
+
+game.intel += 2;
+
+log(
+"Scanner Quântico encontrado entre os destroços."
+);
+
+break;
+
+case "photos":
+
+game.intel += 4;
+
+log(
+"Fotografias revelam versões alternativas das mesmas pessoas."
+);
+
+alert(
+"As mesmas pessoas aparecem em décadas diferentes."
+);
+
+break;
+
+case "safe":
+
+if(
+game.inventory.includes(
+"Scanner Quântico"
+)
+){
+
+addItem(
+"Chave Nexus"
+);
+
+log(
+"Cofre aberto com auxílio do Scanner."
+);
+
+}
+else{
+
+alert(
+"Você precisa de uma ferramenta para abrir o cofre."
+);
+
+}
+
+break;
+
+case "drone":
+
+game.intel += 5;
+
+log(
+"Drone invadido. Dados confidenciais recuperados."
+);
+
+break;
+
+case "omega":
+
+addItem(
+"Código Ômega"
+);
+
+log(
+"Código Ômega adquirido."
+);
+
+break;
+
+case "informant":
+
+game.trust += 3;
+
+game.intel += 2;
+
+log(
+"Informante revela atividades secretas da Corporação Nexus."
+);
+
+break;
+
+case "server":
+
+game.intel += 10;
+
+log(
+"Servidor hackeado. Evidências de manipulação temporal encontradas."
+);
+
+alert(
+"COLAPSO DIMENSIONAL CONFIRMADO."
+);
+
+break;
+
+case "alpha":
+
+game.trust += 5;
+
+log(
+"Caliope Alpha deseja salvar todas as realidades."
+);
+
+alert(
+"Alpha: 'Nenhum universo deve ser sacrificado.'"
+);
+
+break;
+
+case "beta":
+
+game.trust += 2;
+
+game.intel += 5;
+
+log(
+"Caliope Beta acredita que a fusão dos universos é inevitável."
+);
+
+alert(
+"Beta: 'A separação das realidades é uma ilusão.'"
+);
+
+break;
+
+case "ending1":
+
+endingSave();
+
+break;
+
+case "ending2":
+
+endingMerge();
+
+break;
+
+case "ending3":
+
+endingDestroy();
+
+break;
+
+}
+
+renderStats();
+
+}
+
+function renderStats(){
+
+document
+.getElementById(
+"stats"
+)
+.innerHTML =
+
+`
+Intel: ${game.intel}<br>
+Trust: ${game.trust}<br>
+Itens: ${game.inventory.length}
+`;
+
+}
+function renderScene(){
+
+const scene =
+scenes[game.scene];
+
+document
+.getElementById("location")
+.innerText =
+scene.title;
+
+document
+.getElementById("description")
+.innerText =
+scene.description;
+
+document
+.getElementById("universe")
+.innerText =
+`REALIDADE ${scene.universe}`;
+
+const choicesContainer =
+document.getElementById(
+"choices"
+);
+
+choicesContainer.innerHTML = "";
+
+scene.choices.forEach(choice=>{
+
+const btn =
+document.createElement(
+"button"
+);
+
+btn.innerText =
+choice.text;
+
+btn.onclick = ()=>{
+
+if(choice.next){
+
+changeScene(
+choice.next
+);
+
+}
+
+if(choice.action){
+
+performAction(
+choice.action
+);
+
+}
+
+};
+
+choicesContainer
+.appendChild(btn);
+
+});
+
+}
+
+function changeScene(sceneId){
+
+if(
+!scenes[sceneId]
+){
+
+console.error(
+"Cena não encontrada:",
+sceneId
+);
+
+return;
+
+}
+
+game.scene =
+sceneId;
+
+const scene =
+scenes[sceneId];
+
+log(
+`Acesso: ${scene.title}`
+);
+
+renderScene();
+
+saveGame();
+
+}
+
+function updateQuest(text){
+
+game.quest =
+text;
+
+document
+.getElementById(
+"quest"
+)
+.innerText =
+text;
+
+saveGame();
+
+}
+
+function updateUniverse(){
+
+const scene =
+scenes[game.scene];
+
+document
+.getElementById(
+"universe"
+)
+.innerText =
+
+`REALIDADE ${scene.universe}`;
+
+}
+
+function flashMessage(text){
+
+const oldTitle =
+document.title;
+
+document.title =
+text;
+
+setTimeout(()=>{
+
+document.title =
+"ECHOES OF REALITY";
+
+},1500);
+
+}
+
+function glitchEffect(){
+
+const location =
+document.getElementById(
+"location"
+);
+
+location.classList.add(
+"glitch"
+);
+
+setTimeout(()=>{
+
+location.classList.remove(
+"glitch"
+);
+
+},1000);
+
+}
+
+function unlockCore(){
+
+if(
+game.intel >= 20
+){
+
+game.flags.coreUnlocked =
+true;
+
+log(
+"NÚCLEO NEXUS DESBLOQUEADO."
+);
+
+}
+
+}
+
+function checkProgress(){
+
+if(
+game.intel >= 10
+&&
+game.quest ===
+"Encontrar Caliope"
+){
+
+updateQuest(
+"Descobrir a verdade sobre as Caliopes"
+);
+
+flashMessage(
+"NOVA MISSÃO"
+);
+
+}
+
+if(
+game.intel >= 20
+){
+
+unlockCore();
+
+}
+
+}
+
+function addIntel(value){
+
+game.intel += value;
+
+renderStats();
+
+checkProgress();
+
+saveGame();
+
+}
+
+function addTrust(value){
+
+game.trust += value;
+
+renderStats();
+
+saveGame();
+
+}
+const database = {
+
+documents:[
+
+{
+id:"DOC001",
+
+title:"Relatório Nexus",
+
+content:
+"O Projeto Nexus foi criado para observar realidades paralelas."
+},
+
+{
+id:"DOC002",
+
+title:"Dossiê Caliope Alpha",
+
+content:
+"Alpha acredita que todas as realidades devem ser preservadas."
+},
+
+{
+id:"DOC003",
+
+title:"Dossiê Caliope Beta",
+
+content:
+"Beta acredita que a fusão dos universos é inevitável."
+},
+
+{
+id:"DOC004",
+
+title:"Dossiê Caliope Gamma",
+
+content:
+"Gamma acredita que o Nexus deve ser destruído."
+}
+
+]
+
+};
+
+if(!game.documents){
+
+game.documents = [];
+
+}
+
+function unlockDocument(id){
+
+const doc =
+database.documents.find(
+d => d.id === id
+);
+
+if(!doc){
+
+return;
+
+}
+
+if(
+!game.documents.includes(id)
+){
+
+game.documents.push(id);
+
+log(
+`DOCUMENTO DESBLOQUEADO: ${doc.title}`
+);
+
+saveGame();
+
+}
+
+}
+
+function readDocument(id){
+
+const doc =
+database.documents.find(
+d => d.id === id
+);
+
+if(!doc){
+
+return;
+
+}
+
+alert(
+
+doc.title +
+
+"\n\n" +
+
+doc.content
+
+);
+
+}
+
+function renderDocuments(){
+
+let html = "";
+
+if(
+game.documents.length === 0
+){
+
+html =
+"Nenhum documento encontrado.";
+
+}
+else{
+
+game.documents.forEach(id=>{
+
+const doc =
+database.documents.find(
+d=>d.id===id
+);
+
+html +=
+
+`
+<button onclick="
+readDocument('${id}')
+">
+
+${doc.title}
+
+</button>
+`;
+
+});
+
+}
+
+const panel =
+document.getElementById(
+"inventory"
+);
+
+panel.innerHTML +=
+
+"<hr><b>Arquivos</b><br>" +
+
+html;
+
+}
+
+function saveGame(){
+
+localStorage.setItem(
+
+"echoes_save",
+
+JSON.stringify(game)
+
+);
+
+}
+
+function loadGame(){
+
+const save =
+
+localStorage.getItem(
+"echoes_save"
+);
+
+if(!save){
+
+return;
+
+}
+
+try{
+
+const data =
+JSON.parse(save);
+
+Object.assign(
+game,
+data
+);
+
+}
+catch(e){
+
+console.error(e);
+
+}
+
+}
+
+function autoSave(){
+
+saveGame();
+
+setTimeout(
+
+autoSave,
+
+5000
+
+);
+
+}
+
+function nexusMenu(){
+
+let intel =
+
+`
+INTEL: ${game.intel}
+TRUST: ${game.trust}
+
+DOCUMENTOS:
+${game.documents.length}
+
+ITENS:
+${game.inventory.length}
+`;
+
+alert(intel);
+
+}
+
+document.addEventListener(
+
+"keydown",
+
+e=>{
+
+if(
+e.key.toLowerCase()
+=== "i"
+){
+
+nexusMenu();
+
+}
+
+}
+
+);
+
+const oldAction =
+performAction;
+
+performAction =
+function(action){
+
+oldAction(action);
+
+switch(action){
+
+case "readCaliope":
+
+unlockDocument(
+"DOC002"
+);
+
+break;
+
+case "readNexus":
+
+unlockDocument(
+"DOC001"
+);
+
+break;
+
+case "alpha":
+
+unlockDocument(
+"DOC002"
+);
+
+break;
+
+case "beta":
+
+unlockDocument(
+"DOC003"
+);
+
+break;
+
+}
+
+renderDocuments();
+
+saveGame();
+
+};
+const puzzles = {
+
+nexus_terminal:{
+
+password:"OMEGA",
+
+solved:false
+
+},
+
+gamma_vault:{
+
+password:"CALIOPE",
+
+solved:false
+
+}
+
+};
+
+function openTerminal(){
+
+const answer = prompt(
+
+`
+=== TERMINAL NEXUS ===
+
+Digite a senha:
+`
+
+);
+
+if(!answer){
+
+return;
+
+}
+
+if(
+
+answer.toUpperCase()
+===
+
+puzzles.nexus_terminal.password
+
+){
+
+if(
+!puzzles.nexus_terminal.solved
+){
+
+puzzles.nexus_terminal.solved =
+true;
+
+addIntel(10);
+
+unlockDocument(
+"DOC004"
+);
+
+log(
+"Terminal Nexus desbloqueado."
+);
+
+alert(
+"ACESSO CONCEDIDO"
+);
+
+}
+
+}
+else{
+
+alert(
+"ACESSO NEGADO"
+);
+
+}
+
+}
+
+function openGammaVault(){
+
+const answer = prompt(
+
+`
+=== COFRE GAMMA ===
+
+Digite a senha:
+`
+
+);
+
+if(!answer){
+
+return;
+
+}
+
+if(
+
+answer.toUpperCase()
+===
+
+puzzles.gamma_vault.password
+
+){
+
+if(
+!puzzles.gamma_vault.solved
+){
+
+puzzles.gamma_vault.solved =
+true;
+
+addItem(
+"Fragmento Nexus"
+);
+
+log(
+"Cofre Gamma desbloqueado."
+);
+
+alert(
+"Fragmento obtido."
+);
+
+}
+
+}
+else{
+
+alert(
+"Senha incorreta."
+);
+
+}
+
+}
+
+scenes.gammaRoom = {
+
+title:
+"Sala Oculta Gamma",
+
+description:
+"Uma terceira versão de Caliope observa você das sombras.",
+
+universe:"GAMMA",
+
+choices:[
+
+{
+text:"Conversar",
+
+action:"gamma"
+},
+
+{
+text:"Abrir Cofre",
+
+action:"gammaVault"
+},
+
+{
+text:"Voltar",
+
+next:"core"
+}
+
+]
+
+};
+
+const oldPerformAction2 =
+performAction;
+
+performAction =
+function(action){
+
+oldPerformAction2(action);
+
+switch(action){
+
+case "gamma":
+
+addTrust(10);
+
+addIntel(15);
+
+log(
+"Caliope Gamma revelou a origem do Nexus."
+);
+
+unlockDocument(
+"DOC004"
+);
+
+alert(
+
+"Gamma: O multiverso não nasceu do Nexus. O Nexus nasceu do multiverso."
+
+);
+
+break;
+
+case "gammaVault":
+
+openGammaVault();
+
+break;
+
+case "server":
+
+if(
+game.intel >= 15
+){
+
+setTimeout(()=>{
+
+log(
+"Coordenadas ocultas encontradas."
+);
+
+scenes.core.choices.unshift({
+
+text:
+"Acessar Sala Gamma",
+
+next:
+"gammaRoom"
+
+});
+
+},1000);
+
+}
+
+break;
+
+}
+
+saveGame();
+
+};
+
+function secretEvent(){
+
+if(
+game.inventory.includes(
+"Código Ômega"
+)
+&&
+game.inventory.includes(
+"Chave Nexus"
+)
+){
+
+log(
+"Evento Secreto desbloqueado."
+);
+
+setTimeout(()=>{
+
+alert(
+
+`
+ARQUIVO RECUPERADO
+
+Projeto Echoes iniciado.
+
+Primeira realidade identificada.
+
+Ano: Desconhecido.
+`
+
+);
+
+},500);
+
+}
+
+}
+
+setInterval(
+
+secretEvent,
+
+10000
+
+);
+
+function terminalCommand(){
+
+const cmd =
+prompt(
+"Comando Nexus:"
+);
+
+if(!cmd){
+
+return;
+
+}
+
+switch(
+cmd.toLowerCase()
+){
+
+case "help":
+
+alert(
+
+`
+COMANDOS
+
+help
+status
+omega
+gamma
+`
+
+);
+
+break;
+
+case "status":
+
+nexusMenu();
+
+break;
+
+case "omega":
+
+openTerminal();
+
+break;
+
+case "gamma":
+
+alert(
+"Referência encontrada."
+);
+
+break;
+
+default:
+
+alert(
+"Comando desconhecido."
+);
+
+}
+
+}
+
+document.addEventListener(
+
+"keydown",
+
+e=>{
+
+if(
+e.key === "`"
+){
+
+terminalCommand();
+
+}
+
+}
+);
+function endingSave(){
+
+let rank = "Operador";
+
+if(game.intel >= 30){
+rank = "Arquiteto Temporal";
+}
+else if(game.intel >= 20){
+rank = "Investigador Nexus";
+}
+
+alert(
+
+`
+FINAL HERDEIRO
+
+Você estabilizou as realidades.
+
+Nenhum universo foi destruído.
+
+RANK:
+${rank}
+`
+
+);
+
+localStorage.removeItem(
+"echoes_save"
+);
+
+}
+
+function endingMerge(){
+
+let result =
+"Os universos foram fundidos.";
+
+if(game.trust >= 15){
+
+result +=
+
+`
+
+As Caliopes aceitaram
+a nova realidade.
+
+`;
+
+}
+else{
+
+result +=
+
+`
+
+As Caliopes entraram
+em conflito.
+
+`;
+
+}
+
+alert(
+
+`
+FINAL ECO
+
+${result}
+`
+
+);
+
+localStorage.removeItem(
+"echoes_save"
+);
+
+}
+
+function endingDestroy(){
+
+alert(
+
+`
+FINAL SILÊNCIO
+
+O Nexus foi destruído.
+
+As realidades perderam
+sua conexão.
+
+Ninguém saberá
+a verdade.
+`
+
+);
+
+localStorage.removeItem(
+"echoes_save"
+);
+
+}
+
+function endingGamma(){
+
+alert(
+
+`
+FINAL PARADOXO
+
+Você descobriu
+que Caliope Gamma
+é a criadora original
+do Nexus.
+
+O ciclo recomeça.
+`
+
+);
+
+localStorage.removeItem(
+"echoes_save"
+);
+
+}
+
+function endingOmega(){
+
+alert(
+
+`
+FINAL ÔMEGA
+
+Você acessou
+o núcleo absoluto.
+
+Todas as linhas temporais
+foram observadas.
+
+Você se tornou
+o Guardião do Multiverso.
+`
+
+);
+
+localStorage.removeItem(
+"echoes_save"
+);
+
+}
+
+function endingCorruption(){
+
+alert(
+
+`
+FINAL CORRUPÇÃO
+
+Os dados do Nexus
+foram contaminados.
+
+A realidade entrou
+em colapso permanente.
+`
+
+);
+
+localStorage.removeItem(
+"echoes_save"
+);
+
+}
+
+function endingUnknown(){
+
+alert(
+
+`
+FINAL DESCONHECIDO
+
+Uma anomalia não catalogada
+alterou os eventos.
+
+O destino do universo
+é incerto.
+`
+
+);
+
+localStorage.removeItem(
+"echoes_save"
+);
+
+}
+
+function endingAscension(){
+
+alert(
+
+`
+FINAL ASCENSÃO
+
+Você transcendeu
+as realidades.
+
+Agora existe fora
+do espaço-tempo.
+`
+
+);
+
+localStorage.removeItem(
+"echoes_save"
+);
+
+}
+
+function initializeGame(){
+
+loadGame();
+
+renderInventory();
+
+renderStats();
+
+renderLogs();
+
+renderScene();
+
+autoSave();
+
+log(
+"Sistema Nexus iniciado."
+);
+
+}
+
+window.readDocument =
+readDocument;
+
+initializeGame();
+
+</script>
+
+</body>
+</html>
